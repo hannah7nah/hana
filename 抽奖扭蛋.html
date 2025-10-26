@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRICK OR DANCE - 扭蛋抽奖游戏</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #2d1b42 0%, #1a0b2e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+            background: linear-gradient(45deg, #ff7518, #9c27b0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            position: relative;
+            display: inline-block;
+        }
+        
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 10%;
+            width: 80%;
+            height: 3px;
+            background: linear-gradient(to right, transparent, #ff7518, transparent);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-top: 15px;
+        }
+        
+        .machine-container {
+            flex: 1;
+            min-width: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .gashapon-machine {
+            width: 100%;
+            max-width: 400px;
+            background: linear-gradient(to bottom, #ff7518, #e55a00);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            border: 5px solid #9c27b0;
+        }
+        
+        .machine-top {
+            width: 90%;
+            height: 100px;
+            background: #ff9800;
+            border-radius: 10px 10px 0 0;
+            position: relative;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 -5px 10px rgba(0, 0, 0, 0.2);
+            border: 3px solid #9c27b0;
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: #fff;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        .machine-top::before {
+            content: '';
+            position: absolute;
+            width: 120%;
+            height: 30px;
+            background: #ff7518;
+            top: -15px;
+            border-radius: 50%;
+            border: 3px solid #9c27b0;
+        }
+        
+        .capsule-display {
+            width: 80%;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3);
+            border: 3px solid #9c27b0;
+        }
+        
+        .capsule {
+            width: 120px;
+            height: 180px;
+            background: linear-gradient(45deg, #ff7518, #9c27b0);
+            border-radius: 60px 60px 30px 30px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: transform 0.5s;
+            border: 3px solid #ff9800;
+            opacity: 0;
+        }
+        
+        .capsule-top {
+            position: absolute;
+            top: 0;
+            width: 120px;
+            height: 60px;
+            background: #ff9800;
+            border-radius: 60px 60px 0 0;
+            border-bottom: 3px solid #9c27b0;
+            transition: transform 0.5s;
+            transform-origin: bottom;
+        }
+        
+        .capsule-bottom {
+            position: absolute;
+            bottom: 0;
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(45deg, #9c27b0, #7b1fa2);
+            border-radius: 0 0 30px 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            padding: 10px;
+            text-align: center;
+            overflow: hidden;
+        }
+        
+        .handle {
+            width: 80px;
+            height: 40px;
+            background: #7b1fa2;
+            border-radius: 10px;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            border: 2px solid #ff9800;
+        }
+        
+        .handle:hover {
+            transform: translateY(-5px);
+            background: #6a1b9a;
+        }
+        
+        .handle:active {
+            transform: translateY(2px);
+        }
+        
+        .prize-area {
+            flex: 1;
+            min-width: 400px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            border: 3px solid #ff7518;
+        }
+        
+        .prize-result {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border: 2px dashed #ff9800;
+            min-height: 200px;
+        }
+        
+        .prize-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #ff9800;
+        }
+        
+        .prize-name {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #ff9800;
+            text-shadow: 0 0 10px rgba(255, 152, 0, 0.5);
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 10px;
+        }
+        
+        .prize-info {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .prize-info h3 {
+            margin-bottom: 15px;
+            color: #ff9800;
+            text-align: center;
+        }
+        
+        .prize-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ff9800;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .control-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(to bottom, #9c27b0, #7b1fa2);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .control-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .control-btn:active {
+            transform: translateY(1px);
+        }
+        
+        .reset-btn {
+            background: linear-gradient(to bottom, #ff5722, #e64a19);
+        }
+        
+        .halloween-decoration {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin: 20px 0;
+        }
+        
+        .decoration {
+            font-size: 2.5rem;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .decoration:nth-child(2) {
+            animation-delay: 0.5s;
+        }
+        
+        .decoration:nth-child(3) {
+            animation-delay: 1s;
+        }
+        
+        .decoration:nth-child(4) {
+            animation-delay: 1.5s;
+        }
+        
+        .history-title {
+            margin-top: 20px;
+            color: #ff9800;
+            text-align: center;
+        }
+        
+        .history-list {
+            margin-top: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 10px;
+        }
+        
+        .history-item {
+            padding: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+        }
+        
+        .capsule-appear {
+            animation: appear 0.5s forwards;
+        }
+        
+        @keyframes appear {
+            0% { opacity: 0; transform: translateY(-50px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        .capsule-open {
+            animation: open 0.5s forwards;
+        }
+        
+        @keyframes open {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .capsule-top-open {
+            transform: rotate(-30deg) translateY(-10px);
+        }
+        
+        .first-prize { color: #FFD700; }
+        .second-prize { color: #C0C0C0; }
+        .third-prize { color: #CD7F32; }
+        
+        .empty-message {
+            text-align: center;
+            opacity: 0.7;
+            font-style: italic;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>TRICK OR DANCE</h1>
+        <div class="subtitle">万圣节扭蛋抽奖游戏 - 试试你的运气！</div>
+    </header>
+    
+    <div class="halloween-decoration">
+        <div class="decoration">🎃</div>
+        <div class="decoration">👻</div>
+        <div class="decoration">🦇</div>
+        <div class="decoration">🍬</div>
+    </div>
+    
+    <div class="container">
+        <div class="machine-container">
+            <div class="gashapon-machine">
+                <div class="machine-top">
+                    TRICK OR DANCE
+                </div>
+                <div class="capsule-display">
+                    <div class="capsule">
+                        <div class="capsule-top"></div>
+                        <div class="capsule-bottom" id="prize-content">?</div>
+                    </div>
+                </div>
+                <div class="handle" id="spin-handle">
+                    <i class="fas fa-cog"></i> 抽奖
+                </div>
+            </div>
+        </div>
+        
+        <div class="prize-area">
+            <div class="prize-result">
+                <div class="prize-title">当前奖品</div>
+                <div class="prize-name" id="prize-name">等待抽奖</div>
+            </div>
+            
+            <div class="prize-info">
+                <h3>奖品统计</h3>
+                <div class="prize-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="first-prize-count">5</div>
+                        <div class="stat-label">一等奖</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="second-prize-count">10</div>
+                        <div class="stat-label">二等奖</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="third-prize-count">50</div>
+                        <div class="stat-label">三等奖</div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button class="control-btn reset-btn" id="reset-btn">
+                        <i class="fas fa-redo"></i> 重新开始
+                    </button>
+                </div>
+            </div>
+            
+            <h3 class="history-title">抽奖历史</h3>
+            <div class="history-list" id="history-list">
+                <!-- 历史记录将在这里显示 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const spinHandle = document.getElementById('spin-handle');
+            const prizeName = document.getElementById('prize-name');
+            const prizeContent = document.getElementById('prize-content');
+            const historyList = document.getElementById('history-list');
+            const capsule = document.querySelector('.capsule');
+            const capsuleTop = document.querySelector('.capsule-top');
+            const firstPrizeCount = document.getElementById('first-prize-count');
+            const secondPrizeCount = document.getElementById('second-prize-count');
+            const thirdPrizeCount = document.getElementById('third-prize-count');
+            const resetBtn = document.getElementById('reset-btn');
+            
+            // 奖品池 - 按照5:10:50的比例
+            const prizePool = [
+                ...Array(5).fill("一等奖"),
+                ...Array(10).fill("二等奖"),
+                ...Array(50).fill("三等奖")
+            ];
+            
+            // 从本地存储加载历史记录
+            let history = JSON.parse(localStorage.getItem('halloweenHistory')) || [];
+            let remainingPrizes = JSON.parse(localStorage.getItem('remainingPrizes')) || [...prizePool];
+            
+            // 更新奖品统计
+            function updatePrizeStats() {
+                const firstCount = remainingPrizes.filter(p => p === "一等奖").length;
+                const secondCount = remainingPrizes.filter(p => p === "二等奖").length;
+                const thirdCount = remainingPrizes.filter(p => p === "三等奖").length;
+                
+                firstPrizeCount.textContent = firstCount;
+                secondPrizeCount.textContent = secondCount;
+                thirdPrizeCount.textContent = thirdCount;
+                
+                // 保存到本地存储
+                localStorage.setItem('remainingPrizes', JSON.stringify(remainingPrizes));
+            }
+            
+            // 随机选择奖品
+            function getRandomPrize() {
+                if (remainingPrizes.length === 0) {
+                    // 如果奖品已抽完，重置奖品池
+                    remainingPrizes = [...prizePool];
+                }
+                
+                const randomIndex = Math.floor(Math.random() * remainingPrizes.length);
+                const prize = remainingPrizes[randomIndex];
+                
+                // 从剩余奖品中移除已抽中的奖品
+                remainingPrizes.splice(randomIndex, 1);
+                
+                return prize;
+            }
+            
+            // 添加历史记录
+            function addHistory(prize) {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString();
+                history.unshift({ prize, time: timeString });
+                
+                // 只保留最近20条记录
+                if (history.length > 20) {
+                    history = history.slice(0, 20);
+                }
+                
+                // 更新历史记录显示
+                updateHistoryDisplay();
+                localStorage.setItem('halloweenHistory', JSON.stringify(history));
+            }
+            
+            // 更新历史记录显示
+            function updateHistoryDisplay() {
+                historyList.innerHTML = '';
+                
+                if (history.length === 0) {
+                    const emptyMessage = document.createElement('div');
+                    emptyMessage.className = 'empty-message';
+                    emptyMessage.textContent = '暂无抽奖记录';
+                    historyList.appendChild(emptyMessage);
+                    return;
+                }
+                
+                history.forEach(item => {
+                    const historyItem = document.createElement('div');
+                    historyItem.className = 'history-item';
+                    
+                    // 根据奖品等级设置颜色
+                    let prizeClass = '';
+                    if (item.prize === "一等奖") prizeClass = 'first-prize';
+                    else if (item.prize === "二等奖") prizeClass = 'second-prize';
+                    else if (item.prize === "三等奖") prizeClass = 'third-prize';
+                    
+                    historyItem.innerHTML = `
+                        <span>${item.time} - </span>
+                        <span class="${prizeClass}">${item.prize}</span>
+                    `;
+                    historyList.appendChild(historyItem);
+                });
+            }
+            
+            // 重置功能
+            function resetGame() {
+                if (confirm('确定要清除所有抽奖记录并重新开始吗？')) {
+                    // 重置奖品池
+                    remainingPrizes = [...prizePool];
+                    
+                    // 清空历史记录
+                    history = [];
+                    
+                    // 重置显示
+                    prizeName.textContent = '等待抽奖';
+                    prizeContent.textContent = '?';
+                    prizeName.className = 'prize-name';
+                    prizeContent.className = 'capsule-bottom';
+                    
+                    // 隐藏扭蛋
+                    capsule.style.opacity = 0;
+                    capsuleTop.classList.remove('capsule-top-open');
+                    
+                    // 更新显示
+                    updatePrizeStats();
+                    updateHistoryDisplay();
+                    
+                    // 保存到本地存储
+                    localStorage.setItem('halloweenHistory', JSON.stringify(history));
+                    localStorage.setItem('remainingPrizes', JSON.stringify(remainingPrizes));
+                    
+                    alert('游戏已重置！');
+                }
+            }
+            
+            // 抽奖动画
+            spinHandle.addEventListener('click', function() {
+                // 禁用按钮
+                spinHandle.disabled = true;
+                
+                // 隐藏扭蛋
+                capsule.style.opacity = 0;
+                prizeContent.textContent = '?';
+                capsuleTop.classList.remove('capsule-top-open');
+                
+                // 3秒后显示扭蛋
+                setTimeout(() => {
+                    // 显示扭蛋
+                    capsule.classList.add('capsule-appear');
+                    capsule.style.opacity = 1;
+                    
+                    // 获取随机奖品
+                    const prize = getRandomPrize();
+                    
+                    // 显示奖品内容
+                    setTimeout(() => {
+                        prizeContent.textContent = prize;
+                        prizeName.textContent = prize;
+                        
+                        // 根据奖品等级设置颜色
+                        if (prize === "一等奖") {
+                            prizeName.className = "prize-name first-prize";
+                            prizeContent.className = "capsule-bottom first-prize";
+                        } else if (prize === "二等奖") {
+                            prizeName.className = "prize-name second-prize";
+                            prizeContent.className = "capsule-bottom second-prize";
+                        } else {
+                            prizeName.className = "prize-name third-prize";
+                            prizeContent.className = "capsule-bottom third-prize";
+                        }
+                        
+                        // 打开扭蛋动画
+                        capsuleTop.classList.add('capsule-top-open');
+                        capsule.classList.add('capsule-open');
+                        
+                        // 添加历史记录
+                        addHistory(prize);
+                        
+                        // 更新奖品统计
+                        updatePrizeStats();
+                        
+                        // 重新启用按钮
+                        setTimeout(() => {
+                            spinHandle.disabled = false;
+                        }, 2000);
+                    }, 500);
+                }, 3000);
+            });
+            
+            // 重置按钮事件
+            resetBtn.addEventListener('click', resetGame);
+            
+            // 初始化显示
+            updatePrizeStats();
+            updateHistoryDisplay();
+        });
+    </script>
+</body>
+</html>
